@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#283a33">
+  <title>Cloud Pass · 云隘山路</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="ride" aria-label="云隘山路，实时三维骑行">
+  <canvas id="view" tabindex="0" aria-label="山路骑行画面。拖动环绕，向下滚轮拉远镜头，空格暂停。"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <header class="mast">
+    <div class="identity">
+      <div class="mark"><svg viewBox="0 0 42 23" aria-hidden="true"><path d="M1 20 13 5l5.5 7L26 2l15 18M11 20l7.5-8M21 20l5-6.5 4 5"/></svg><span>云隘山路</span></div>
+      <h1>Cloud <i>Pass</i></h1>
+    </div>
+    <div class="commands">
+    <div class="seasons" role="group" aria-label="季节">
+      <button data-season="spring" aria-label="春季" aria-pressed="true" title="春季（5）"><i></i>春</button>
+      <button data-season="summer" aria-label="夏季" aria-pressed="false" title="夏季（6）"><i></i>夏</button>
+      <button data-season="autumn" aria-label="秋季" aria-pressed="false" title="秋季（7）"><i></i>秋</button>
+      <button data-season="winter" aria-label="冬季" aria-pressed="false" title="冬季（8）"><i></i>冬</button>
+      <button id="seasonCycle" aria-label="自动换季，每公里一次" aria-pressed="true" title="自动换季 · 每公里一次"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-4l2 2m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></svg></button>
+    </div>
+    <div class="tools">
+      <button id="pause" class="round" aria-label="暂停骑行" title="暂停骑行（空格）"><svg viewBox="0 0 24 24"><path id="playGlyph" d="M8 5v14M16 5v14"/></svg></button>
+      <button id="full" class="round" aria-label="全屏" title="全屏（F）"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      <button id="help" class="round" title="操作说明（?）" aria-label="操作说明" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M8.8 8a3.35 3.35 0 0 1 6.6.7c0 2.5-3.4 2.8-3.4 5.4M12 17.6v.3"/></svg></button>
+    </div>
+    </div>
+  </header>
+  <aside id="guide" hidden>
+    <div class="guide-head"><strong>操作说明</strong><button id="closeHelp" aria-label="关闭操作说明">×</button></div>
+    <dl><dt>拖动 / 方向键</dt><dd>环绕骑手</dd><dt>滚轮 / 双指 / + −</dt><dd>调节广角与跟拍距离</dd><dt>空格</dt><dd>暂停或继续</dd><dt>1 至 4</dt><dd>更换天色</dd><dt>5 至 8</dt><dd>选定春夏秋冬</dd><dt>循环箭头</dt><dd>每公里自动换季</dd><dt>L</dt><dd>看右岸 / 回原视角</dd><dt>R</dt><dd>复位镜头</dd><dt>F</dt><dd>切换全屏</dd></dl>
+  </aside>
+  <div id="status" role="status">正在进入山路…</div>
+  <div class="dashboard">
+    <div class="odo"><div class="small-title">骑行里程</div><div class="distance-row"><output id="distance">0.00</output><span class="unit">km</span><button id="shoreView" aria-pressed="false" title="右岸视角（L）">看右岸</button></div></div>
+    <div class="weather" role="group" aria-label="天色">
+      <button data-mode="day" aria-pressed="true" title="晴昼（1）"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>晴昼</button>
+      <button data-mode="sunset" aria-pressed="false" title="落日（2）"><svg viewBox="0 0 24 24"><path d="M3 16h18M5 20h14M7 16a5 5 0 0 1 10 0M12 4v3M3 9l2 2m16-2-2 2"/></svg>落日</button>
+      <button data-mode="mist" aria-pressed="false" title="山雾（3）"><svg viewBox="0 0 24 24"><path d="M4 12h14a3 3 0 0 0 0-6 5 5 0 0 0-9-1 4 4 0 0 0-5 7ZM3 16h13m-8 4h13"/></svg>山雾</button>
+      <button data-mode="night" aria-pressed="false" title="入夜（4）"><svg viewBox="0 0 24 24"><path d="M19.7 14.4A8.2 8.2 0 0 1 9.6 4.3a8.3 8.3 0 1 0 10.1 10.1Z"/></svg>入夜</button>
+    </div>
+    <div class="lens"><label class="small-title" for="lens">广角拉远</label><div class="lens-row"><input type="range" id="lens" min="0" max="100" value="0" aria-valuetext="0%"><output id="lensValue" for="lens">0%</output></div></div>
+  </div>
+</main>
+<script src="vendor/three.js"></script>
+<script src="src/land.js"></script>
+<script src="vendor/gltf-addons.js"></script>
+<script src="src/rider-data.js"></script>
+<script src="src/procedural-bike.js"></script>
+<script src="src/bike.js"></script>
+<script src="src/sky.js"></script>
+<script src="src/seasons.js"></script>
+<script src="src/road-life.js"></script>
+<script src="src/anglers.js"></script>
+<script src="src/lake-fish.js"></script>
+<script src="src/lakes.js"></script>
+<script src="src/ride.js"></script>
+</body>
+</html>
